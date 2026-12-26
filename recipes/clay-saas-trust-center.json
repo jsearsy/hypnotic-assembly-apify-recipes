@@ -1,0 +1,35 @@
+{
+  "name": "Clay HTTP API Column — SaaS Trust Center, SOC 2 & AI Subprocessor Lookup",
+  "description": "Paste into a Clay 'HTTP API' enrichment column to enrich every company domain in real time using the Apify Standby endpoint ($0.005 only when a Trust Center is found; $0 on misses).",
+  "clay_column_config": {
+    "action": "HTTP API",
+    "method": "POST",
+    "endpoint": "https://YOUR_APIFY_USERNAME--saas-trust-center-monitor.apify.actor/v1/trust",
+    "query_string": {},
+    "headers": {
+      "Authorization": "Bearer {{APIFY_API_TOKEN}}",
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "domain": "{{Company Domain}}",
+      "include_subprocessors": true
+    },
+    "field_paths_to_return": [
+      "found",
+      "vendor",
+      "trust_url",
+      "compliance_badges",
+      "ai_subprocessors",
+      "delta_hash",
+      "discovery_method"
+    ],
+    "auto_dedupe": true,
+    "run_condition": "!!{{Company Domain}}"
+  },
+  "recommended_clay_formulas": {
+    "has_soc2_type_ii": "{{HTTP API.compliance_badges}}?.includes('SOC 2 Type II') ?? false",
+    "uses_ai_subprocessors": "({{HTTP API.ai_subprocessors}}?.length ?? 0) > 0",
+    "ai_subprocessor_list": "{{HTTP API.ai_subprocessors}}?.join(', ') || 'None detected'",
+    "trust_platform": "{{HTTP API.vendor}} || 'None'"
+  }
+}

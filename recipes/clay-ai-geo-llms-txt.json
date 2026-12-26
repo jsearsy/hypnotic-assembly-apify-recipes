@@ -1,0 +1,38 @@
+{
+  "name": "Clay HTTP API Column — AI Search GEO/AEO & llms.txt Readiness Audit",
+  "description": "Paste into a Clay 'HTTP API' enrichment column to audit any prospect's AI Search readiness in real time via Apify Standby ($0.003 per audited site; $0 on Cloudflare blocks or unreachable domains).",
+  "clay_column_config": {
+    "action": "HTTP API",
+    "method": "POST",
+    "endpoint": "https://YOUR_APIFY_USERNAME--ai-geo-llms-txt-auditor.apify.actor/v1/audit",
+    "query_string": {},
+    "headers": {
+      "Authorization": "Bearer {{APIFY_API_TOKEN}}",
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "domain": "{{Company Domain}}"
+    },
+    "field_paths_to_return": [
+      "status",
+      "ai_readiness_score",
+      "grade",
+      "llms_txt.exists",
+      "llms_full_txt.exists",
+      "allowed_ai_bots",
+      "blocked_ai_bots",
+      "agent_json.exists",
+      "mcp_json.exists",
+      "homepage.json_ld_types",
+      "top_recommendations"
+    ],
+    "auto_dedupe": true,
+    "run_condition": "!!{{Company Domain}}"
+  },
+  "recommended_clay_formulas": {
+    "missing_llms_txt": "!({{HTTP API.llms_txt.exists}} ?? false)",
+    "is_blocking_ai_search": "({{HTTP API.blocked_ai_bots}}?.length ?? 0) > 0",
+    "first_pitch_hook": "{{HTTP API.top_recommendations}}?.[0] || ''",
+    "geo_grade_label": "{{HTTP API.grade}} ? ('Grade ' + {{HTTP API.grade}} + ' (' + {{HTTP API.ai_readiness_score}} + '/100)') : 'Blocked/Unreachable'"
+  }
+}

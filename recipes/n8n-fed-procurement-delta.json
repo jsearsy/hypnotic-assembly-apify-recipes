@@ -1,0 +1,158 @@
+{
+  "name": "GovCon Daily Procurement & FedRAMP Delta Alerts (Apify -> Slack + CRM)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 13 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger-1",
+      "name": "Weekday 8am ET Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/YOUR_APIFY_USERNAME~fed-procurement-delta/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"sources\": [\"sam_gov\", \"usaspending\", \"fedramp\"],\n  \"naics_codes\": [\"541511\", \"541512\", \"518210\"],\n  \"keywords\": [\"zero trust\", \"cloud\", \"AI\", \"cybersecurity\"],\n  \"lookback_days\": 7,\n  \"min_award_amount_usd\": 250000,\n  \"only_new_since_last_run\": true,\n  \"state_store_name\": \"fed-procurement-deltas\"\n}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "apify-run-2",
+      "name": "Run Apify Fed Procurement Delta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300],
+      "notesInFlow": true,
+      "notes": "Set HTTP Header Auth credential: Authorization = Bearer YOUR_APIFY_TOKEN"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false
+          },
+          "combinator": "or",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.source }}",
+              "rightValue": "fedramp",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "leftValue": "={{ $json.award_amount_usd || 0 }}",
+              "rightValue": 250000,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "leftValue": "={{ $json.source }}",
+              "rightValue": "sam_gov",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      },
+      "id": "filter-high-signal-3",
+      "name": "Filter High-Value & FedRAMP Signals",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": \"*[{{ $json.source.toUpperCase() }} | {{ $json.delta_type.toUpperCase() }}]* {{ $json.solicitation_title }}\\n• *Agency:* {{ $json.agency }}\\n• *NAICS:* {{ $json.naics }} | *Award:* ${{ $json.award_amount_usd || 'TBD' }} | *FedRAMP:* {{ $json.fedramp_status || 'N/A' }}\\n• *UEI:* {{ $json.vendor_uei || 'Open Solicitation' }} | *Deadline:* {{ $json.deadline || 'N/A' }}\\n• <{{ $json.source_url }}|View Official Record>\"\n}"
+      },
+      "id": "slack-notify-4",
+      "name": "Post Alert to Slack #govcon-signals",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1020, 200]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.CRM_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}"
+      },
+      "id": "crm-upsert-5",
+      "name": "Push Normalized Signal to CRM Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1020, 420]
+    }
+  ],
+  "connections": {
+    "Weekday 8am ET Schedule": {
+      "main": [
+        [
+          {
+            "node": "Run Apify Fed Procurement Delta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Apify Fed Procurement Delta": {
+      "main": [
+        [
+          {
+            "node": "Filter High-Value & FedRAMP Signals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter High-Value & FedRAMP Signals": {
+      "main": [
+        [
+          {
+            "node": "Post Alert to Slack #govcon-signals",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Push Normalized Signal to CRM Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
