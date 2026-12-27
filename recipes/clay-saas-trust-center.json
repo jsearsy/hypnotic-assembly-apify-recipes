@@ -4,7 +4,7 @@
   "clay_column_config": {
     "action": "HTTP API",
     "method": "POST",
-    "endpoint": "https://YOUR_APIFY_USERNAME--saas-trust-center-monitor.apify.actor/v1/trust",
+    "endpoint": "https://hypnotic-assembly--saas-trust-center-monitor.apify.actor/v1/trust",
     "query_string": {},
     "headers": {
       "Authorization": "Bearer {{APIFY_API_TOKEN}}",

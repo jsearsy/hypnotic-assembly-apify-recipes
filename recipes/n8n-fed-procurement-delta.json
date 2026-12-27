@@ -21,7 +21,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://api.apify.com/v2/acts/YOUR_APIFY_USERNAME~fed-procurement-delta/run-sync-get-dataset-items",
+        "url": "https://api.apify.com/v2/acts/hypnotic_assembly~fed-procurement-delta/run-sync-get-dataset-items",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,

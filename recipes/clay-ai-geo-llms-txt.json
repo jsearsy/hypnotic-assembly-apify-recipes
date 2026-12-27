@@ -4,7 +4,7 @@
   "clay_column_config": {
     "action": "HTTP API",
     "method": "POST",
-    "endpoint": "https://YOUR_APIFY_USERNAME--ai-geo-llms-txt-auditor.apify.actor/v1/audit",
+    "endpoint": "https://hypnotic-assembly--ai-geo-llms-txt-auditor.apify.actor/v1/audit",
     "query_string": {},
     "headers": {
       "Authorization": "Bearer {{APIFY_API_TOKEN}}",
