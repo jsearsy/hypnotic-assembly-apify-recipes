@@ -1,0 +1,16 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.jsearsy/fed-procurement-delta",
+  "description": "Remote MCP for 21 regulatory registries: SEC EDGAR, OFAC sanctions, GDPR, CISA KEV, SAM.",
+  "repository": {
+    "url": "https://github.com/jsearsy/hypnotic-assembly-apify-recipes",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://hypnotic-assembly--fed-procurement-delta.apify.actor/mcp"
+    }
+  ]
+}
